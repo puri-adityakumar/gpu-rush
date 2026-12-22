@@ -1,0 +1,6 @@
+[programs.devnet]
+gpu_rush = "9xu6CtfVzaycKTx7EmP8XkzgWdbhjDdPgnnfgcc2ZUc6"
+
+[provider]
+cluster = "Devnet"
+wallet = "~/.config/solana/gpu-rush-deployer.json"

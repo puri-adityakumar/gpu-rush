@@ -1,0 +1,24 @@
+{
+  "name": "gpu-rush-chain",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "interface": "cargo run --locked --quiet --example interface > interface.json.tmp && mv interface.json.tmp interface.json",
+    "test": "node --test",
+    "test:sbf": "node --test sbf/round.mjs",
+    "test:program": "cargo test --locked"
+  },
+  "dependencies": {
+    "@solana/web3.js": "1.99.0"
+  },
+  "overrides": {
+    "jayson": "5.1.0"
+  },
+  "devDependencies": {
+    "litesvm": "^0.3.3"
+  }
+}

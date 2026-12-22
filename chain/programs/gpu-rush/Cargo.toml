@@ -1,0 +1,29 @@
+[package]
+name = "gpu-rush"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "gpu_rush"
+crate-type = ["cdylib", "lib"]
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build"]
+
+[dependencies]
+anchor-lang = "=1.0.2"
+ephemeral-rollups-sdk = { version = "=0.18.0", features = ["anchor", "vrf"] }
+solana-sha256-hasher = "3.1"
+
+[dev-dependencies]
+serde_json = "1"
+solana-sysvar = "3.1"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))', 'cfg(feature, values("anchor-debug", "custom-heap", "custom-panic"))'] }
