@@ -2,12 +2,14 @@
   "name": "gpu-rush",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=24.13"
   },
   "scripts": {
     "build": "tsc --noEmit && vite build",
+    "postbuild": "node --input-type=module -e \"import { copyFileSync } from 'node:fs'; for (const name of ['LICENSE', 'THIRD_PARTY_NOTICES.md']) copyFileSync(name, 'dist/' + name)\"",
     "start": "node server/index.mjs",
     "dev": "node --watch server/index.mjs --dev",
     "test": "node --test test/*.test.mjs",

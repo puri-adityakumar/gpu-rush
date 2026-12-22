@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GPU Rush · One-minute demo</title>
+    <link rel="icon" href="/bolt.svg" />
+    <meta name="description" content="Trade GPU passes, run AI jobs and beat Byte. See one match and the MagicBlock VRF flow on Solana devnet." />
+    <style>
+      * { box-sizing: border-box }
+      body { margin: 0; color: #f4f0ff; background: #0a090f; font: 16px/1.5 system-ui,sans-serif }
+      main { max-width: 1060px; width: 92%; margin: 0 auto; padding: 26px 0 48px }
+      header, nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap }
+      header { margin-bottom: 24px }
+      a { color: #c7adff; text-underline-offset: 4px }
+      .brand { display: flex; align-items: center; text-decoration: none; font: italic 900 24px/1 system-ui; letter-spacing: -1px }
+      .brand span { color: white; margin-left: 6px }
+      .play { background: #b598ff; color: #0a0910; border-radius: 7px; padding: 10px 19px; font-weight: 700; text-decoration: none }
+      video { display: block; width: 100%; aspect-ratio: 16/9; background: #100f19; border: 1px solid #332b45; border-radius: 12px }
+      h1 { margin: 24px 0 8px; font-size: clamp(24px,3vw,34px); letter-spacing: -.04em }
+      p { color: #c0bbce; margin: 0; max-width: 74ch }
+      nav { margin-top: 20px; justify-content: flex-start; font-size: 15px; gap: 12px 24px }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <a class="brand" href="/"><img height="29" src="/bolt.svg" alt="" /><span>GPU</span>RUSH</a>
+        <a href="/" class="play">Play now →</a>
+      </header>
+      <video controls playsinline preload="metadata" poster="/demo/poster.webp" aria-label="GPU Rush pitch and gameplay demo">
+        <source src="/demo/gpu-rush.mp4" type="video/mp4" />
+        <track kind="captions" label="English" srclang="en" src="/demo/english.vtt" />
+        <a href="/demo/gpu-rush.mp4">Download the demo</a>
+      </video>
+      <h1>GPU Rush in 60 seconds</h1>
+      <p>Spend a GPU pass on an AI job or sell it to your rival? Watch a simulated match, then see how a separate Solana devnet round used MagicBlock randomness and recorded a 297–206 win.</p>
+      <nav aria-label="Verify the devnet round">
+        <a href="https://explorer.solana.com/tx/29gLmSnKYFLbtxRVCT9BbJERcZE94NutBKgUaVU7qNPdn7RJJkzQj3GFHzLp6zXQ15eKj5gq3N2sDzEvDtbPY3GZ?cluster=devnet">VRF request ↗</a>
+        <a href="https://explorer.solana.com/tx/2GgeSiA4tvt4qMzNTw7d5f6uGomrHqW6DrwGTbszaaUDjcGcUpMtcTaC8siFEtmMsh4fkiQUUA8dzTxcp8mDyfsM?cluster=devnet">Oracle callback ↗</a>
+        <a href="https://explorer.solana.com/tx/MmmC4LT5JTkGNUGXkmvTzAuqxWiydDn4bHpQ1eMVW9mJVEvN2yqMoB9xmk4HymVZrw8rasn3tQFB6tJmGrYdYD8?cluster=devnet">Settlement ↗</a>
+        <a href="https://github.com/puri-adityakumar/gpu-rush">GitHub ↗</a>
+      </nav>
+    </main>
+  </body>
+</html>

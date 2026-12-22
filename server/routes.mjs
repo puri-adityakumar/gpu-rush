@@ -11,7 +11,7 @@ const month = 30 * 86400000
 const fail = (res, status, error) => res.status(status).json({ error })
 const validPassword = (p) => typeof p === 'string' && p.length >= 8 && p.length <= 128
 
-export function createRoutes({ db, clock = Date.now, chain = null, secure = false }) {
+export function createRoutes({ db, clock = Date.now, chain = null, secure = false, waitUntil = () => {} }) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
       id TEXT PRIMARY KEY, handle TEXT UNIQUE COLLATE NOCASE, salt TEXT, digest BLOB, joined INTEGER NOT NULL);
@@ -74,7 +74,7 @@ export function createRoutes({ db, clock = Date.now, chain = null, secure = fals
       row.resigned,
       row.id,
     )
-    if (state.done) void settle(row)
+    if (state.done) waitUntil(settle(row))
   }
   function readRound(row, action) {
     const now = clock()
@@ -238,6 +238,7 @@ export function createRoutes({ db, clock = Date.now, chain = null, secure = fals
       res.json(readRound(findRound(id)))
     } catch (err) {
       if (!chain) throw err
+      console.warn('Devnet draw failed', err.name, err.code)
       fail(res, 503, 'MagicBlock draw unavailable. Check the devnet setup and retry.')
     } finally {
       starting.delete(uid)
@@ -249,7 +250,7 @@ export function createRoutes({ db, clock = Date.now, chain = null, secure = fals
       return fail(res, 404, 'Round unavailable. Return home to start a new one.')
     if (req.method === 'POST' && req.body?.kind === 'retry' && row.score !== null && row.draw) {
       if (limit(`retry:${row.id}`, 2, 60000)) return fail(res, 429, 'Wait a minute before retrying.')
-      void settle(row)
+      waitUntil(settle(row))
     }
     const round = readRound(row, req.method === 'POST' ? req.body : null)
     res.json(round)

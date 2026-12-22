@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="240" viewBox="0 0 1080 240" role="img" aria-labelledby="title desc">
+  <title id="title">A devnet round in three transactions</title>
+  <desc id="desc">First the server requests randomness. MagicBlock calls the program back with a verifiable draw. The server runs six markets off-chain, then submits both scores and a digest of the final state in the settlement transaction.</desc>
+  <defs>
+    <path id="chip" d="M-27-32h54v5h5v54h-5v5h-54v-5h-5v-54h5z"/>
+    <path id="next" d="M0 0h153v-8h4v4h4v4h4v4h-4v4h-4v4h-4V4H0z"/>
+  </defs>
+  <rect width="1080" height="240" rx="16" fill="#0b0a10"/>
+  <g fill="#7155aa">
+    <use href="#next" x="187" y="63"/>
+    <use href="#next" x="457" y="63"/>
+    <use href="#next" x="727" y="63"/>
+  </g>
+  <g fill="#2b2143" stroke="#af8ff8" stroke-width="2">
+    <use href="#chip" x="135" y="65"/>
+    <use href="#chip" x="405" y="65"/>
+    <use href="#chip" x="675" y="65" fill="#122c26" stroke="#76eebc"/>
+    <use href="#chip" x="945" y="65"/>
+  </g>
+  <path fill="#cfb6ff" transform="translate(115 45) scale(2.5)" d="M0 1h2v1h2v1h2v1h2v1h2v1h2v1h3v2h-3v1h-2v1H8v1H6v1H4v1H2v1H0v-2h1v-2h1V9h7V7H2V5H1V3H0z"/>
+  <g transform="translate(387 47) scale(3)">
+    <path fill="#cfb6ff" d="M1 0h10v1h1v10h-1v1H1v-1H0V1h1z"/>
+    <path fill="#302248" d="M2 2h2v2H2zm6 0h2v2H8zM5 5h2v2H5zM2 8h2v2H2zm6 0h2v2H8z"/>
+  </g>
+  <path fill="#81f6c3" transform="translate(659 44) scale(3)" d="M0 0h2v1h2v1h1v1h2v1h1v1h2v1h2v2h-2v1H8v1H7v1H5v1H4v1H2v1H0z"/>
+  <path fill="#cfb6ff" transform="translate(925 50) scale(2.5)" d="M0 5h2v2h2v2h2V7h2V5h2V3h2V1h2V0h2v3h-2v2h-2v2h-2v2H8v2H6v2H4v-2H2V9H0z"/>
+  <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#f7f5ff">
+    <g fill="#c5abff" font-size="18" font-family="monospace" letter-spacing="2">
+      <text x="135" y="133">TX 01</text>
+      <text x="405" y="133">TX 02</text>
+      <text x="675" y="133" fill="#81f6c3">OFF-CHAIN</text>
+      <text x="945" y="133">TX 03</text>
+    </g>
+    <g font-size="27" font-weight="700">
+      <text x="135" y="171">Request</text>
+      <text x="405" y="171">Callback</text>
+      <text x="675" y="171">Play</text>
+      <text x="945" y="171">Settle</text>
+    </g>
+    <g fill="#cdc6d9" font-size="21">
+      <text x="135" y="206">Server asks for VRF</text>
+      <text x="405" y="206">Program stores seed</text>
+      <text x="675" y="206">Six markets in 90s</text>
+      <text x="945" y="206">Scores + state digest</text>
+    </g>
+  </g>
+</svg>

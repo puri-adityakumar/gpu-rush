@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="366" viewBox="0 0 1080 366" role="img" aria-labelledby="title desc">
+  <title id="title">GPU Rush architecture</title>
+  <desc id="desc">The React client uses the same Express game API on Node or a Cloudflare Durable Object. The server stores game data in SQLite. In devnet mode it also talks to the GPU Rush program on Solana for the MagicBlock VRF draw and settlement.</desc>
+  <defs>
+    <linearGradient id="floor" x2="0" y2="1">
+      <stop stop-color="#2a2041"/>
+      <stop offset="1" stop-color="#171422"/>
+    </linearGradient>
+    <path id="arrow" d="M0 0h4v4h4v4h4v4H8v4H4v4H0v-8h-4V8h4z"/>
+  </defs>
+  <rect width="1080" height="366" rx="16" fill="#0b0a10"/>
+  <g stroke-width="3" fill="none">
+    <path d="M265 183H352M657 183H707V97H750" stroke="#b69aff"/>
+    <path d="M707 183V269H750" stroke="#7de6be" stroke-dasharray="8 6"/>
+  </g>
+  <g fill="#b69aff">
+    <use href="#arrow" x="341" y="173"/>
+    <use href="#arrow" x="740" y="87"/>
+    <path d="M701 177h12v12h-12z"/>
+  </g>
+  <use href="#arrow" x="740" y="259" fill="#7de6be"/>
+  <g stroke-width="2">
+    <rect x="28" y="75" width="237" height="216" rx="13" fill="#17151f" stroke="#383248"/>
+    <rect x="353" y="41" width="304" height="284" rx="13" fill="url(#floor)" stroke="#8666c7"/>
+    <rect x="754" y="26" width="298" height="142" rx="13" fill="#17151f" stroke="#383248"/>
+    <rect x="754" y="198" width="298" height="142" rx="13" fill="#102320" stroke="#357961"/>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#f7f5ff">
+    <g transform="translate(116 104) scale(3)">
+      <path fill="#b49aff" d="M1 0h18v1h1v12h-1v1h-7v2h4v1H4v-1h4v-2H1v-1H0V1h1z"/>
+      <path fill="#201a34" d="M2 2h16v10H2z"/>
+      <path fill="#82f0bf" d="M4 8h2v2H4zM9 6h2v4H9zM14 4h2v6h-2z"/>
+    </g>
+    <text x="146" y="199" font-size="27" font-weight="700">Browser</text>
+    <g fill="#d1cddd" font-size="21">
+      <text x="146" y="234">React + TypeScript</text>
+      <text x="146" y="261">Trading floor</text>
+    </g>
+    <g transform="translate(477 68) scale(3)">
+      <path fill="#c9acff" d="M1 0h17v1h1v6h-1v1H1V7H0V1h1zm0 10h17v1h1v6h-1v1H1v-1H0v-6h1z"/>
+      <path fill="#64459c" d="M2 2h15v4H2zm0 10h15v4H2z"/>
+      <path fill="#8effca" d="M3 3h2v2H3zm0 10h2v2H3z"/>
+    </g>
+    <text x="505" y="164" font-size="27" font-weight="700">Game API</text>
+    <text x="505" y="198" font-size="21" fill="#d8ccef">Express + market engine</text>
+    <path d="M380 220H630" stroke="#5d4a82" stroke-width="2"/>
+    <text x="505" y="255" font-size="21">Node.js or Cloudflare</text>
+    <text x="505" y="283" font-size="21">Worker + Durable Object</text>
+    <text x="903" y="68" font-size="18" font-family="monospace" fill="#c2a6ff" letter-spacing="2">BOTH MODES</text>
+    <text x="903" y="105" font-size="27" font-weight="700">SQLite</text>
+    <text x="903" y="139" font-size="21" fill="#d1cddd">Players, sessions, rounds</text>
+    <text x="903" y="240" font-size="18" font-family="monospace" fill="#86efc4" letter-spacing="2">DEVNET ONLY</text>
+    <text x="903" y="277" font-size="27" font-weight="700">Solana program</text>
+    <text x="903" y="311" font-size="21" fill="#c6e8de">VRF seed + settlement</text>
+  </g>
+</svg>

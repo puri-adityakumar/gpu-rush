@@ -1,54 +1,98 @@
-# GPU Rush
+<h1 align="center"><a href="https://gpu-rush.kumar-adityapuri-ff7.workers.dev/"><img src="docs/banner.png" alt="GPU Rush — 90 seconds. 6 markets. Beat Byte." width="100%"></a></h1>
 
-[Play GPU Rush](https://gpu-rush.kumar-adityapuri-ff7.workers.dev/) · [Devnet integration](chain/README.md)
+<p align="center">
+  <a href="https://gpu-rush.kumar-adityapuri-ff7.workers.dev/"><strong>Play now</strong></a> &nbsp;·&nbsp;
+  <a href="https://gpu-rush.kumar-adityapuri-ff7.workers.dev/demo/">Watch the 60-second demo</a> &nbsp;·&nbsp;
+  <a href="#solana-devnet">Verify a round</a> &nbsp;·&nbsp;
+  <a href="#run-locally">Run locally</a>
+</p>
 
-A 90-second, single-player GPU trading game. Play in a browser against Byte, an automated desk. The GPU passes, jobs, credits and payouts are simulated. No GPU rentals, real deposits or withdrawals take place.
+**Your best customer is also your opponent.** In GPU Rush, you buy Spark and Vector passes to run AI contracts. Byte, your bot rival, offers a premium for one pass per market. Take the deal and Byte earns a commission. Hold out and the price could fall.
 
-**What makes a pass worth holding?** Every 15 seconds the market changes. Spend a pass on an AI job now, sell it to Byte, or keep it for a better price. Both players start with 100 credits. The hosted game uses server randomness. The separate Solana program and client have been tested locally, not yet verified against the live oracle.
+Play as a guest without a wallet. The public game uses MagicBlock randomness on Solana devnet. Credits, jobs and GPU passes are simulated. No real money or compute changes hands.
+
+![The trading floor in market two: Spark costs 13 credits, Vector costs 22, and the player leads Byte 153–110.](docs/gameplay.png)
+
+## Your first round
+
+1. **Start with 100 credits and four slots.** Select **Play now → Start round**, buy a Spark pass, then run **Voice clone**. The job consumes the pass and pays you immediately.
+2. **Check the profit.** In the screenshot, **Data pipeline** pays 73 credits. One Spark and two Vectors cost 13 + 22 + 22 = 57. That’s a 16-credit profit.
+3. **Beat Byte.** Every 15 seconds, prices, jobs and offers change. Byte takes the best profitable job it can afford and earns 2 credits whenever you accept its offer.
+
+After six markets, unused passes sell at the final price minus 2 credits each. The higher balance wins. Leaving the page won’t pause the clock.
+
+Sign up from your guest session to keep your runs and join the leaderboard. **My runs** shows your latest 20 results. Rankings use your best score, excluding forfeits.
+
+## Solana devnet
+
+One MagicBlock verifiable random function (VRF) draw sets all six markets. The clock starts only after the [program](https://explorer.solana.com/address/9xu6CtfVzaycKTx7EmP8XkzgWdbhjDdPgnnfgcc2ZUc6?cluster=devnet) authenticates the callback and the server reads the seed. If the draw fails, the round doesn’t start. There’s no fallback to simulated randomness.
+
+![Devnet flow: the server requests a draw, MagicBlock calls back, six markets run off-chain, and the server settles the result.](docs/round-flow.svg)
+
+### Follow a 297–206 win
+
+<p align="center">
+  <a href="chain/README.md#verified-devnet-round"><img src="docs/receipt.png" width="360" alt="Devnet result: 297 credits to Byte’s 206, with 12 contracts and 6 bot trades."></a>
+</p>
+
+| Solana Explorer | What to check |
+| --- | --- |
+| [1. Request](https://explorer.solana.com/tx/29gLmSnKYFLbtxRVCT9BbJERcZE94NutBKgUaVU7qNPdn7RJJkzQj3GFHzLp6zXQ15eKj5gq3N2sDzEvDtbPY3GZ?cluster=devnet) | The authorized server creates the [round account](https://explorer.solana.com/address/HDsRqqbvgkjxpCqTw6etJvGHo3NBDu9qzZMezmLsVahG?cluster=devnet) and requests randomness. |
+| [2. Callback](https://explorer.solana.com/tx/2GgeSiA4tvt4qMzNTw7d5f6uGomrHqW6DrwGTbszaaUDjcGcUpMtcTaC8siFEtmMsh4fkiQUUA8dzTxcp8mDyfsM?cluster=devnet) | The program checks MagicBlock’s signer and stores the seed. |
+| [3. Settlement](https://explorer.solana.com/tx/MmmC4LT5JTkGNUGXkmvTzAuqxWiydDn4bHpQ1eMVW9mJVEvN2yqMoB9xmk4HymVZrw8rasn3tQFB6tJmGrYdYD8?cluster=devnet) | The server records both scores and a digest of the final state. The program prevents a second settlement. |
+
+**What’s verifiable?** Anyone can [recompute the markets](chain/README.md#what-the-receipt-proves) from the public seed, including future quotes. The server validates trades and calculates scores off-chain. The receipt records the server’s result; it doesn’t independently prove that every move was valid.
 
 ## Run locally
 
-Install Node.js 24.13 or newer with npm. In this folder run:
+Use **Node.js 24.13+** and npm. Local simulation needs no signer, Solana tools or external services.
+
+```sh
+git clone https://github.com/puri-adityakumar/gpu-rush.git
+cd gpu-rush
+npm ci
+npm run dev
+```
+
+Open [localhost:4173](http://localhost:4173). For the production build, stop the dev server and run `npm run build` followed by `npm start`. See [Contributing](CONTRIBUTING.md) for tests and browser setup.
+
+## Architecture
+
+![React talks to the Express game API on Node or a Cloudflare Worker with a Durable Object. Both store rounds in SQLite. Only devnet uses the Solana program.](docs/architecture.svg)
+
+The [React client](src/) sends moves to [shared Express routes](server/routes.mjs). The server owns the clock, checks inventory and move order, and runs the [market engine](server/market.mjs). Local and devnet games use separate storage.
+
+- **[Node.js](server/index.mjs)** stores SQLite files under `RUSH_DATA` (default `./data`). Keep that directory on persistent disk outside the web root. Set `SECURE_COOKIES=1` behind HTTPS. `PORT` defaults to `4173`.
+- **[Cloudflare Worker](server/worker.mjs)** serves static assets and routes API calls to a SQLite-backed Durable Object per mode. It bundles the [chain client](chain/client.mjs) even for local simulation.
+
+<details>
+<summary><strong>Preview the Worker or deploy your own devnet game</strong></summary>
+
+From the repository root, install both dependency sets, build the client and preview in simulation mode:
 
 ```sh
 npm ci
+(cd chain && npm ci --ignore-scripts)
 npm run build
-npm start
+npx wrangler dev
 ```
 
-Open **http://localhost:4173**. The default mode is local; it needs no wallet, external services, environment variables or Solana installation. `npm run dev` runs the development server instead. All art and fonts are served locally.
+**For devnet**, follow the [chain guide](chain/README.md#run-your-own-devnet-instance) to deploy your own program, regenerate its interface and fund its authorized server keypair. An arbitrary key can’t sign for the existing program.
 
-Select **Play now → Start round**. In the first market, buy a Spark and run the Voice clone job. Check Byte's offer, then buy or save passes for the next market. You have four slots. Prices, jobs and the offer refresh every 15 seconds. A job consumes the required passes. The displayed net is the payout less the cost to buy those passes now. Byte independently runs its best profitable job each market, and earns a 2-credit commission on each deal it brokers for you. At 90 seconds, remaining inventory sells automatically. The higher balance wins.
-
-Accounts use a player name and password. Registration from a guest session retains that guest's rounds. Logging into an existing account switches to that player's history instead. There is no email recovery. Signing out invalidates the current session; changing a password invalidates all other sessions. Account settings and the last 20 results are under **My runs**. Rankings show each registered player's best completed score, excluding forfeits. Leaving the page does not pause the game.
-
-## Verify
+- **Node:** Set `GPU_RUSH_PAYER_PATH` to the absolute path of the server keypair file, then run `RUSH_MODE=devnet npm start`.
+- **Worker:** Choose a unique Worker name in [wrangler.jsonc](wrangler.jsonc) and confirm your Cloudflare account. Run the commands below from the root. At the secret prompt, enter the server keypair’s 64-byte JSON array, **not** its path. Never put the key in a command or configuration file.
 
 ```sh
-npm test
-npx playwright install chromium
-npm run test:e2e
+npx wrangler secret put GPU_RUSH_SIGNER
+npx wrangler deploy --var RUSH_MODE:devnet
 ```
 
-The browser suite starts a separate local server on port 4395 with temporary data and plays a real 90-second round. Set `CHROMIUM_PATH` to use a system browser. The integration tests use an in-memory database and a simulated clock. For Anchor, SDK, devnet client and compiled-binary tests, see [chain/README.md](chain/README.md).
+Setting a secret can deploy a Worker version immediately. Repeat the mode override on each devnet deployment; the checked-in configuration defaults to `local`.
 
-## Architecture and operations
+</details>
 
-- `src/`: React, TypeScript, Vite, responsive CSS, original pixel artwork, keyboard-accessible native dialogs and synthesized sound effects.
-- `server/`: a single Node process serves the app and API. SQLite stores rounds, player accounts and hashed session tokens. All market quotes, inventory checks, time boundaries, trades, bot decisions and final scores run on the server. Passwords use salted scrypt.
-- `PORT` defaults to `4173`. `RUSH_DATA` defaults to `./data`. Keep this location on persistent disk, outside the public directory. The server binds to `0.0.0.0`. Set `SECURE_COOKIES=1` when hosted behind HTTPS. The app expects same-origin API requests.
-- For Node hosting, use one Node 24 instance with a persistent disk, not a static upload of `dist/`. Configure a trusted edge rate limiter before opening a funded devnet endpoint publicly. Don't distribute the SQLite database, cookies, keypair files or build directories.
+## Contributing and license
 
-## Cloudflare deployment
+[Contribution guide](CONTRIBUTING.md) · [Security policy](SECURITY.md) · [Solana program and tests](chain/README.md)
 
-The public site serves the production build as Worker assets. `server/worker.mjs` sends API requests to one SQLite-backed Durable Object. The object uses the same Express routes and market logic as the Node server. It keeps player sessions, scores and rounds across requests and uses secure cookies. This deployment is simulation-only and needs no Solana signing key.
-
-After `npm ci` and `npm run build`, use `npx wrangler dev` for a local preview or `npx wrangler deploy` to deploy to your Cloudflare account. The first deployment creates the storage class in `wrangler.jsonc`. Use a distinct Worker name for independent deployments.
-
-## Solana status
-
-The local mode uses server-generated random seeds. It never fabricates transaction signatures. The optional program and adapter are in `chain/`. **This archive does not contain a deployed program, private key, live transaction or Explorer proof.**
-
-Follow [chain/README.md](chain/README.md) to configure fresh public addresses, build and test, fund separate devnet-only signers, and deploy. Install `chain/` dependencies separately. Then set `RUSH_MODE=devnet` and `GPU_RUSH_PAYER_PATH` on the server. Devnet and local data are stored separately. A round waits for the verified MagicBlock VRF callback before starting; an unsuccessful draw does not fall back to simulated randomness. The app displays Explorer links for confirmed requests and settlement receipts. The receipt records the scores and a SHA-256 digest of the final serialized game state including its action ledger. Pass inventory and individual trades remain server-side, not wallet-owned tokens. Scores are server-attested, not independently executed on-chain.
-
-In devnet mode the server requests one draw per round rather than asking a player to sign each trade. The authenticated callback fixes a single seed for all six markets. An observer can use that seed and `server/market.mjs` to recompute the quotes. The settlement records the scores and a digest, not the full ledger. See [the receipt layout and trust boundaries](chain/README.md#what-the-receipt-proves).
+Original GPU Rush code is [MIT licensed](LICENSE). The artwork, documentation images, screenshots and demo media (including audio) are **not** covered by that grant. Fonts, icons and dependencies retain their own licenses. Keep `LICENSE` and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) with browser builds.

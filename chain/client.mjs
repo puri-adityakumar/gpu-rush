@@ -12,19 +12,36 @@ const programId = new PublicKey(abi.program);
 const queue = new PublicKey(abi.queue);
 const identity = PublicKey.findProgramAddressSync([Buffer.from('identity')], programId)[0];
 const commitment = 'confirmed';
-const rpc = new Connection(clusterApiUrl('devnet'), {
+const options = {
   commitment,
   fetch: (url, options) => fetch(url, { ...options, signal: AbortSignal.timeout(10_000) }),
-});
+};
 
-async function loadPayer() {
+class WorkerConnection extends Connection {
+  async submit(tx, payer, keys) {
+    const accounts = keys.filter(k => k.isWritable || k.pubkey.equals(payer.publicKey)).map(k => k.pubkey.toBase58());
+    const response = await options.fetch(this.rpcEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getBlockhashForAccounts', params: [accounts] }),
+    });
+    const { result } = await response.json();
+    if (!result?.blockhash) throw new Error('Router did not return a base-layer blockhash');
+    tx.recentBlockhash = result.blockhash;
+    tx.feePayer = payer.publicKey;
+    tx.sign(payer);
+    return this.sendRawTransaction(tx.serialize(), { preflightCommitment: commitment, maxRetries: 3 });
+  }
+}
+
+async function loadPayer(secret) {
   const path = process.env.GPU_RUSH_PAYER_PATH;
-  if (!path || !isAbsolute(path)) {
+  if (!secret && (!path || !isAbsolute(path))) {
     throw new Error('Set GPU_RUSH_PAYER_PATH to an absolute Solana keypair file path');
   }
   let payer;
   try {
-    const bytes = JSON.parse(await readFile(path, 'utf8'));
+    const bytes = JSON.parse(secret || await readFile(path, 'utf8'));
     if (!Array.isArray(bytes) || bytes.length !== 64 ||
         !bytes.every(x => Number.isInteger(x) && x >= 0 && x <= 255)) {
       throw new Error();
@@ -52,8 +69,9 @@ function meta(pubkey, isWritable = false, isSigner = false) {
   return { pubkey, isWritable, isSigner };
 }
 
-async function submit(payer, keys, data) {
+async function submit(rpc, payer, keys, data) {
   const tx = new Transaction().add(new TransactionInstruction({ programId, keys, data }));
+  if (rpc instanceof WorkerConnection) return rpc.submit(tx, payer, keys);
   return sendAndConfirmTransaction(rpc, tx, [payer], {
     commitment, maxRetries: 3, abortSignal: AbortSignal.timeout(45_000),
   });
@@ -73,10 +91,10 @@ function readSeed({ owner, data }, id) {
   }
 }
 
-export async function draw(roundId) {
+async function requestDraw(rpc, secret, roundId) {
   const { id, address } = roundAddress(roundId);
-  const payer = await loadPayer();
-  const signature = await submit(payer, [
+  const payer = await loadPayer(secret);
+  const signature = await submit(rpc, payer, [
     meta(payer.publicKey, true, true), meta(address, true), meta(queue, true),
     meta(identity), meta(new PublicKey(abi.vrf)), meta(SYSVAR_SLOT_HASHES_PUBKEY),
     meta(SystemProgram.programId),
@@ -92,7 +110,7 @@ export async function draw(roundId) {
   throw new Error(`MagicBlock callback timed out for ${roundId} (request ${signature})`);
 }
 
-export async function settle(roundId, playerScore, botScore, digestHex) {
+async function recordScores(rpc, secret, roundId, playerScore, botScore, digestHex) {
   const { id, address } = roundAddress(roundId);
   for (const score of [playerScore, botScore]) {
     if (!Number.isInteger(score) || score < 0 || score > 0xffff_ffff) {
@@ -105,8 +123,34 @@ export async function settle(roundId, playerScore, botScore, digestHex) {
   const scores = Buffer.alloc(8);
   scores.writeUInt32LE(playerScore);
   scores.writeUInt32LE(botScore, 4);
-  const payer = await loadPayer();
-  return submit(payer, [
+  const payer = await loadPayer(secret);
+  const result = Buffer.concat([scores, Buffer.from(digestHex, 'hex')]);
+  const signature = await submit(rpc, payer, [
     meta(payer.publicKey, false, true), meta(address, true),
-  ], Buffer.concat([Buffer.from(abi.settle), id, scores, Buffer.from(digestHex, 'hex')]));
+  ], Buffer.concat([Buffer.from(abi.settle), id, result]));
+  if (rpc instanceof WorkerConnection) {
+    for (let i = 0; i < 15; i++) {
+      await sleep(1000);
+      const account = await rpc.getAccountInfo(address, commitment);
+      if (account?.owner.equals(programId) && account.data[56] === 2 && account.data.subarray(89).equals(result)) {
+        return signature;
+      }
+    }
+    throw new Error('Settlement not confirmed');
+  }
+  return signature;
 }
+
+function client(rpc, secret) {
+  return {
+    draw: (id) => requestDraw(rpc, secret, id),
+    settle: (id, player, bot, digest) => recordScores(rpc, secret, id, player, bot, digest),
+  };
+}
+
+export function workerClient(secret) {
+  if (!secret) throw new Error('Missing devnet signer');
+  return client(new WorkerConnection('https://devnet-router.magicblock.app', options), secret);
+}
+
+export const { draw, settle } = client(new Connection(clusterApiUrl('devnet'), options));

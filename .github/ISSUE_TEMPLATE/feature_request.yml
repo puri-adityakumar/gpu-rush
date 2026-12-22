@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest a change for players, contributors or operators.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe a situation where the current game or developer experience gets in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: How should it work?
+      description: Give a concrete example. For a gameplay idea, describe the decision it would change.
+    validations:
+      required: true
+  - type: textarea
+    id: tradeoffs
+    attributes:
+      label: Alternatives or trade-offs
+      description: Consider effects on balance, accessibility, existing rounds or devnet costs.

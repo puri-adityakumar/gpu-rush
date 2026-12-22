@@ -1,0 +1,64 @@
+WEBVTT
+
+00:00:00.300 --> 00:00:02.050
+GPU prices keep moving.
+
+00:00:02.050 --> 00:00:05.180
+Learning when to buy can get expensive.
+
+00:00:05.360 --> 00:00:08.800
+In GPU Rush, you get ninety seconds
+and a hundred simulated credits
+
+00:00:08.800 --> 00:00:12.080
+to beat a bot named Byte.
+
+00:00:12.320 --> 00:00:14.900
+I buy a Spark pass for sixteen credits,
+
+00:00:14.900 --> 00:00:17.100
+and run the Voice clone contract.
+
+00:00:17.100 --> 00:00:19.150
+It pays twenty-nine.
+
+00:00:19.150 --> 00:00:22.190
+That is thirteen credits in profit.
+
+00:00:22.420 --> 00:00:25.730
+Every fifteen seconds the prices change.
+
+00:00:25.730 --> 00:00:28.190
+Should I hold out for a better job?
+
+00:00:28.190 --> 00:00:32.380
+Or sell to Byte, knowing
+my rival earns a commission?
+
+00:00:32.580 --> 00:00:35.000
+This match uses server randomness.
+
+00:00:35.180 --> 00:00:39.000
+In the devnet design, a verified
+MagicBlock VRF callback
+
+00:00:39.000 --> 00:00:41.550
+seeds all six markets.
+
+00:00:41.720 --> 00:00:45.660
+The server handles trades
+and simulated credits.
+
+00:00:45.940 --> 00:00:50.740
+When time runs out, the Solana program
+records both scores
+
+00:00:50.740 --> 00:00:53.800
+and the digest of the final game state.
+
+00:00:54.050 --> 00:00:57.400
+I beat Byte, two thirty-nine
+to one eighty-nine.
+
+00:00:57.650 --> 00:00:59.850
+Can you beat me?

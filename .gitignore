@@ -9,6 +9,11 @@ playwright-report/
 *.log
 *.pem
 *-keypair.json
+deployer.json
+server.json
+program.json
+buffer.json
+worker.env
 target/
 .DS_Store
 .wrangler/

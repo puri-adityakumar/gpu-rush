@@ -1,0 +1,34 @@
+name: Bug report
+description: Report a problem with gameplay, accounts, devnet receipts or setup.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a suspected vulnerability, follow the [security policy](https://github.com/puri-adityakumar/gpu-rush/security/policy) instead. Never include passwords, cookies, keypairs or database files.
+  - type: textarea
+    id: environment
+    attributes:
+      label: Where did this happen?
+      description: Include the site or commit, browser and device. For a local instance, add the runtime and game mode.
+      placeholder: Public game, Firefox on Android, Solana devnet
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: For a gameplay issue, include the market number, passes in your rack and last action if known.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and actual result
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Supporting details
+      description: Add a redacted screenshot, error message or public devnet transaction link if useful.
