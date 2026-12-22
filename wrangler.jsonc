@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gpu-rush",
+  "main": "server/worker.mjs",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "assets": { "directory": "./dist" },
+  "durable_objects": { "bindings": [{ "name": "FLOOR", "class_name": "TradingFloor" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["TradingFloor"] }]
+}
